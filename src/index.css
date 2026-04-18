@@ -1,0 +1,82 @@
+@tailwind base;
+@tailwind components;
+@tailwind utilities;
+
+@layer base {
+  :root {
+    --background: 140 30% 98%;
+    --foreground: 144 40% 15%;
+
+    --card: 0 0% 100%;
+    --card-foreground: 144 40% 15%;
+
+    --popover: 0 0% 100%;
+    --popover-foreground: 144 40% 15%;
+
+    --primary: 142 71% 45%;
+    --primary-foreground: 0 0% 100%;
+
+    --secondary: 140 20% 90%;
+    --secondary-foreground: 144 40% 15%;
+
+    --muted: 140 20% 90%;
+    --muted-foreground: 144 20% 45%;
+
+    --accent: 140 20% 90%;
+    --accent-foreground: 144 40% 15%;
+
+    --destructive: 0 84% 60%;
+    --destructive-foreground: 0 0% 100%;
+
+    --border: 140 20% 86%;
+    --input: 140 20% 86%;
+    --ring: 142 71% 45%;
+
+    --radius: 0.75rem;
+  }
+
+  .dark {
+    --background: 144 40% 5%;
+    --foreground: 140 30% 95%;
+
+    --card: 144 30% 8%;
+    --card-foreground: 140 30% 95%;
+
+    --popover: 144 30% 8%;
+    --popover-foreground: 140 30% 95%;
+
+    --primary: 142 71% 45%;
+    --primary-foreground: 144 40% 5%;
+
+    --secondary: 144 20% 15%;
+    --secondary-foreground: 140 30% 95%;
+
+    --muted: 144 20% 15%;
+    --muted-foreground: 140 20% 65%;
+
+    --accent: 144 20% 15%;
+    --accent-foreground: 140 30% 95%;
+
+    --destructive: 0 62% 30%;
+    --destructive-foreground: 140 30% 95%;
+
+    --border: 144 20% 15%;
+    --input: 144 20% 15%;
+    --ring: 142 71% 45%;
+  }
+}
+
+@layer base {
+  * {
+    @apply border-border;
+  }
+  body {
+    @apply bg-background text-foreground;
+  }
+}
+
+.leaflet-container {
+  width: 100%;
+  height: 100%;
+  z-index: 10;
+}

@@ -1,0 +1,381 @@
+================================================================================
+              BINTIN — PPT SLIDE CONTENT (10 SLIDES)
+================================================================================
+
+
+============================
+SLIDE 1 — TITLE SLIDE
+============================
+
+TITLE:
+  BinTin
+  Campus Dustbin Locator
+
+SUBTITLE:
+  A Smart Waste Management Web Application for ABV-IIITM Gwalior
+
+BOTTOM LINE:
+  Developed by: [Your Group Names]
+  Technology: React | Firebase | Leaflet Maps
+
+DESIGN TIP:
+  Use a dark green or dark background with a dustbin / leaf icon.
+  Keep it minimal — just title, subtitle, names.
+
+
+============================
+SLIDE 2 — PROBLEM & SOLUTION
+============================
+
+TITLE:
+  The Problem We Solved
+
+LEFT COLUMN — The Problem:
+  • Students on campus don't know where the nearest dustbin is
+  • Leads to littering and unhygienic campus conditions
+  • No way to report broken or overflowing dustbins
+  • No system to track which bins need cleaning urgently
+
+RIGHT COLUMN — Our Solution (BinTin):
+  • Select your waste type and find the nearest bin instantly
+  • See each bin's fill level before walking to it
+  • Navigate using an interactive map
+  • Report broken bins with a photo and description
+  • All activity (dumps & reports) tracked per user
+
+DESIGN TIP:
+  Use a 2-column layout. Left side = red/orange theme (problem).
+  Right side = green theme (solution). Add a small dustbin icon.
+
+
+============================
+SLIDE 3 — TECH STACK OVERVIEW
+============================
+
+TITLE:
+  Technology Stack
+
+[Show as 3 vertical blocks or icons]
+
+BLOCK 1 — FRONTEND
+  • React 19 + TypeScript
+  • Vite (Build Tool)
+  • React Router v7
+  • Framer Motion (Animations)
+  • Tailwind CSS (Styling)
+  • Lucide React (Icons)
+
+BLOCK 2 — BACKEND
+  • Firebase Authentication
+  • Firebase Firestore (Database)
+  • Firebase Storage (Images)
+  • Firebase Hosting (Deployment)
+
+BLOCK 3 — MAPS & UI
+  • React-Leaflet + Leaflet.js
+  • OpenStreetMap Tiles
+  • shadcn/ui Components
+  • Framer Motion
+
+TAGLINE:
+  "Fully Serverless — No custom backend server required"
+
+DESIGN TIP:
+  Use 3 colored cards (blue, orange, green) for each block.
+  Add technology logos if possible.
+
+
+============================
+SLIDE 4 — FRONTEND (1 of 2)
+  Pages & Routing
+============================
+
+TITLE:
+  Frontend — Pages & Navigation
+
+SUBTITLE:
+  7 screens, fully client-side routed using React Router
+
+TABLE / LIST:
+  Route              | Screen              | Purpose
+  -------------------|---------------------|--------------------------------
+  /auth              | Auth Page           | Login & Register
+  /dashboard         | Dashboard           | Select waste type
+  /nearby/:type      | Nearby Dustbins     | Filtered bin list
+  /map/:id           | Navigation Map      | Interactive map + route
+  /success           | Completion Page     | After marking dump done
+  /report            | Report Issue        | Submit an issue + photo
+  /report-success    | Report Success      | Confirmation screen
+
+KEY POINT (bottom):
+  • Any unknown URL auto-redirects to /auth
+  • The app never reloads the full page — it's a true SPA
+
+DESIGN TIP:
+  Use a simple table or a vertical flow diagram showing the user journey.
+  Highlight the main flow with arrows: auth → dashboard → nearby → map → success
+
+
+============================
+SLIDE 5 — FRONTEND (2 of 2)
+  UI Features & Animations
+============================
+
+TITLE:
+  Frontend — UI Features & Animations
+
+3-COLUMN LAYOUT:
+
+COLUMN 1 — WASTE CATEGORIES
+  5 types supported:
+  🟢 Organic
+  🔵 Recyclable
+  🔴 Hazardous
+  🟡 Medical
+  ⚫ General
+  
+  Each has color dot + description in animated dropdown
+
+COLUMN 2 — SMART FILL INDICATOR
+  Dynamic fill-level bar:
+  • Green  = Below 50%  (Go here!)
+  • Yellow = 50 to 80%  (Filling up)
+  • Red    = Above 80%  (Almost full)
+
+  Bins sorted by:
+  • Nearest distance, OR
+  • Least full
+
+COLUMN 3 — FRAMER MOTION ANIMATIONS
+  • Logo: spring bounce on load
+  • Stats cards: slide up on mount
+  • Bin list: staggered cascade fade-in
+  • Map bottom sheet: slides up from bottom
+  • QR scanner: animated scan line (infinite loop)
+  • Dropdown: smooth slide + fade in/out
+
+DESIGN TIP:
+  Add small screenshots of the actual app UI on this slide if possible.
+
+
+============================
+SLIDE 6 — BACKEND (1 of 2)
+  Firebase & Authentication
+============================
+
+TITLE:
+  Backend — Firebase & Authentication
+
+LEFT SIDE — WHY FIREBASE?
+  • No need to build or host a custom server
+  • Google-managed, 99.9% uptime
+  • Scales automatically
+  • Free tier generous enough for campus use
+  • All services in one platform
+
+RIGHT SIDE — AUTH FLOW DIAGRAM:
+  User enters Email + Password
+           ↓
+  Firebase Auth SDK
+           ↓
+  [Login]  signInWithEmailAndPassword
+  [SignUp] createUserWithEmailAndPassword
+           ↓
+  Firebase returns User Object
+  (contains uid, email, token)
+           ↓
+  onAuthStateChanged listener
+  (keeps user logged in on refresh)
+           ↓
+  Navigate to Dashboard
+
+BOTTOM NOTE:
+  Session is persisted automatically using browser localStorage.
+  JWT tokens are handled entirely by Firebase — no manual token management.
+
+DESIGN TIP:
+  Use a vertical flow diagram on the right. Use Firebase orange/yellow color.
+
+
+============================
+SLIDE 7 — BACKEND (2 of 2)
+  API Calls & Data Flow
+============================
+
+TITLE:
+  Backend — Data Flow & Key Operations
+
+TOP SECTION — REPORT SUBMISSION FLOW:
+  User submits form
+      → Upload image to Firebase Storage
+      → Receive download URL
+      → Write report document to Firestore
+      → Navigate to success screen
+
+MIDDLE SECTION — KEY BACKEND OPERATIONS:
+
+  Operation           | Firebase API Used        | Where Used
+  --------------------|--------------------------|---------------------
+  User Login          | signInWithEmailAndPassword | AuthPage.tsx
+  User Register       | createUserWithEmailAndPassword | AuthPage.tsx
+  Upload Image        | uploadBytes + getDownloadURL | ReportIssue.tsx
+  Save Report         | addDoc (Firestore)        | ReportIssue.tsx
+  Log Dump            | addDoc (Firestore)        | NavigationMap.tsx
+  Fetch Bins          | getDocs + where()         | NearbyDustbins.tsx
+  Fetch User Stats    | Promise.all(getDocs x2)   | Dashboard.tsx
+
+BOTTOM NOTE:
+  • Error handling: try/catch on all async operations
+  • Fallback: if Firestore fails, mock data is used automatically
+  • Performance: Promise.all() fetches stats in parallel (not sequential)
+
+DESIGN TIP:
+  Use a 3-step arrow graphic for the report flow at the top.
+  Use a simple table for operations in the middle.
+
+
+============================
+SLIDE 8 — DATABASE (1 of 2)
+  Firestore Schema
+============================
+
+TITLE:
+  Database — Firestore Collections & Schema
+
+SUBTITLE:
+  3 Collections | NoSQL Document-Based | Hosted on Google Cloud
+
+COLLECTION 1: dustbins
+  Field       | Type    | Description
+  ------------|---------|----------------------------------
+  name        | String  | e.g. "Organic Bin - Library"
+  type        | String  | organic / recyclable / hazardous
+              |         | medical / general
+  distance    | Number  | Distance in meters from center
+  fillLevel   | Number  | 0 to 100 (percentage full)
+  latitude    | Number  | GPS coordinates
+  longitude   | Number  | GPS coordinates
+
+COLLECTION 2: reports
+  Field       | Type      | Description
+  ------------|-----------|----------------------------------
+  dustbinId   | String    | ID of the reported bin
+  description | String    | Issue described by user
+  status      | String    | "pending" or "resolved"
+  imageUrl    | String    | Link to photo in Firebase Storage
+  userId      | String    | Firebase Auth UID of reporter
+  createdAt   | Timestamp | Server-side timestamp
+
+COLLECTION 3: dumps
+  Field       | Type      | Description
+  ------------|-----------|----------------------------------
+  dustbinId   | String    | Which bin was used
+  userId      | String    | Which user dumped
+  createdAt   | Timestamp | When the dump happened
+
+DESIGN TIP:
+  Show 3 "card" boxes side-by-side, one per collection.
+  Use a document icon above each card.
+
+
+============================
+SLIDE 9 — DATABASE (2 of 2)
+  Queries, NoSQL vs SQL & Mock Data
+============================
+
+TITLE:
+  Database — Queries & Design Decisions
+
+LEFT COLUMN — KEY QUERIES:
+
+  1. Filter bins by waste type:
+     where("type", "==", "organic")
+
+  2. Get user's personal stats:
+     where("userId", "==", currentUser.uid)
+     [run on both reports + dumps]
+
+  3. Fetch single bin by ID:
+     doc(db, "dustbins", binId)
+
+  4. Write new report / dump:
+     addDoc(collection(db, "reports"), {...})
+
+MIDDLE COLUMN — WHY NoSQL OVER SQL?
+
+  Feature      | SQL        | Firestore (NoSQL)
+  -------------|------------|-------------------
+  Schema       | Fixed      | Flexible
+  Scaling      | Manual     | Auto
+  Real-time    | No         | Yes
+  Server Needed| Yes        | No (managed)
+  Joins        | Native     | Not needed
+  Best for     | Relations  | Web/mobile apps
+
+RIGHT COLUMN — MOCK DATA STRATEGY:
+
+  When Firestore is unavailable:
+  • 50 pre-built bin objects used as fallback
+  • 5 categories × 10 bins each
+  • Geographically scattered around
+    ABV-IIITM coords [26.2499, 78.1734]
+  • Random fill levels and distances
+  • App works without internet for demo!
+
+DESIGN TIP:
+  3-column layout. Use a comparison table for SQL vs NoSQL in the middle.
+
+
+============================
+SLIDE 10 — CONCLUSION & FUTURE SCOPE
+============================
+
+TITLE:
+  Conclusion & Future Improvements
+
+LEFT COLUMN — WHAT WE ACHIEVED:
+  ✅ User authentication (Login + Register)
+  ✅ 5 waste category selection
+  ✅ Nearby bin listing with fill level
+  ✅ Interactive map with live route
+  ✅ Dump tracking per user
+  ✅ Issue reporting with photo upload
+  ✅ Real-time stats on dashboard
+  ✅ Deployed live on Firebase Hosting
+  ✅ Graceful fallback with mock data
+  ✅ Mobile-first, fully responsive UI
+
+RIGHT COLUMN — FUTURE IMPROVEMENTS:
+  🔲 Real GPS using navigator.geolocation
+  🔲 Actual QR code scanning via camera
+  🔲 Admin panel for facilities staff
+  🔲 Push notifications for full bins
+  🔲 Gamification — points & badges
+  🔲 Real-time updates (onSnapshot)
+  🔲 Firestore Security Rules (prod)
+  🔲 Offline mode support
+  🔲 Multi-language support
+
+BOTTOM TAGLINE:
+  "BinTin — Making IIITM a cleaner, smarter campus, one bin at a time."
+
+DESIGN TIP:
+  Use checkmarks (green ✅) for done items and boxes (🔲) for future.
+  End with the tagline in large bold text at the bottom.
+  Add the BinTin logo/icon.
+
+================================================================================
+                          END OF PPT CONTENT
+================================================================================
+
+SLIDE DISTRIBUTION GUIDE:
+  Slide  1   -->  Title (Everyone)
+  Slide  2   -->  Problem & Solution (Everyone — good intro)
+  Slide  3   -->  Tech Stack (Everyone — good overview)
+  Slide  4   -->  Frontend Member 1
+  Slide  5   -->  Frontend Member 2
+  Slide  6   -->  Backend Member 3
+  Slide  7   -->  Backend Member 4
+  Slide  8   -->  Database Member 5
+  Slide  9   -->  Database Member 6
+  Slide 10   -->  Conclusion (Everyone — good outro)

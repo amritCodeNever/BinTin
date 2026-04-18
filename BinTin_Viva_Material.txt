@@ -1,0 +1,599 @@
+================================================================================
+                    BINTIN — VIVA PREPARATION MATERIAL
+================================================================================
+
+Project  : BinTin — Campus Dustbin Locator Web App
+Stack    : React 19 + TypeScript + Vite | Firebase Auth + Firestore + Storage
+           React-Leaflet Maps | Framer Motion | Tailwind CSS
+Deployed : Firebase Hosting
+
+--------------------------------------------------------------------------------
+GROUP DIVISION
+--------------------------------------------------------------------------------
+
+  Member 1 & 2  -->  FRONTEND   (UI, Pages, Routing, Animations)
+  Member 3 & 4  -->  BACKEND    (Firebase services, Auth logic, API calls)
+  Member 5 & 6  -->  DATABASE   (Firestore schema, data modelling, queries)
+
+================================================================================
+                        SECTION 1: FRONTEND
+                        Member 1 & Member 2
+================================================================================
+
+OPENING STATEMENT (say this first)
+-----------------------------------
+"I was responsible for the Frontend of BinTin. We built the entire UI using
+React 19 with TypeScript, bundled using Vite. The app is a Single Page
+Application with 7 distinct pages/routes managed by React Router. We used
+Framer Motion for animations, Tailwind CSS for styling, and Lucide React for
+icons. The app follows a mobile-first design targeting campus users."
+
+
+ARCHITECTURE OVERVIEW
+----------------------
+src/
+├── App.tsx                  <-- Root router (7 routes defined)
+├── pages/
+│   ├── AuthPage.tsx         <-- Login & Signup (Firebase Auth)
+│   ├── Dashboard.tsx        <-- Home screen with waste type selector
+│   ├── NearbyDustbins.tsx   <-- List of bins filtered by type
+│   ├── NavigationMap.tsx    <-- Interactive map with route
+│   ├── CompletionPage.tsx   <-- Success after dumping
+│   ├── ReportIssue.tsx      <-- Report a broken/full bin
+│   └── ReportSuccess.tsx    <-- Confirmation after report
+├── components/
+│   ├── AuthProvider.tsx     <-- Global auth context (React Context API)
+│   └── ui/                  <-- Reusable UI components (Button, Card, etc.)
+└── lib/
+    ├── firebase.ts          <-- Firebase initialization
+    ├── mockData.ts          <-- Fallback bin data
+    └── utils.ts             <-- Utility helpers
+
+
+ROUTE STRUCTURE
+---------------
+  /auth           -->  AuthPage          Login / Register
+  /dashboard      -->  Dashboard         Home screen
+  /nearby/:type   -->  NearbyDustbins    List bins by waste type
+  /map/:id        -->  NavigationMap     Navigate to a specific bin
+  /success        -->  CompletionPage    After marking dump done
+  /report         -->  ReportIssue       Submit issue with image
+  /report-success -->  ReportSuccess     Report confirmation
+  *               -->  Redirect          Any unknown route goes to /auth
+
+
+KEY FEATURES TO EXPLAIN
+------------------------
+
+1. WASTE TYPE SELECTION (Dashboard.tsx)
+   - 5 waste categories: Organic, Recyclable, Hazardous, Medical, General
+   - Custom dropdown built with AnimatePresence from Framer Motion
+   - Each type has a color-coded dot and description
+   - Navigates to /nearby/:type when "Find Dustbin" is clicked
+
+2. ANIMATIONS — FRAMER MOTION
+   - AuthPage     : BinTin logo bounces in with spring animation
+                    (type: "spring", stiffness: 200, damping: 15)
+   - Dashboard    : Stats cards slide up on load
+                    (initial: {opacity:0, y:20})
+   - NearbyDustbins: Bin cards fade in with staggered delay
+                    (delay: i * 0.1 — creates a cascade waterfall effect)
+   - NavigationMap : Bottom sheet slides up from bottom
+                    (initial: {y: 200})
+   - ReportIssue  : QR scanner line animates up and down
+                    (animate: {y: [0, 240, 0]}, repeat: Infinity)
+
+3. REAL-TIME USER STATS (Dashboard.tsx)
+   - When user logs in, dashboard fetches their dump count & report count
+   - Uses Promise.all() to run both Firestore queries in parallel
+   - Falls back to 0 if user is anonymous
+
+4. FILL LEVEL COLOR CODING (NearbyDustbins.tsx)
+     < 50%   -->  Green  (safe to use)
+     50-80%  -->  Yellow (getting full)
+     > 80%   -->  Red    (almost full)
+   - Displayed as a Progress bar with dynamic indicatorClassName
+
+5. REPORT ISSUE — MULTI-STEP FLOW (ReportIssue.tsx)
+   - Step 1 (scan): QR scanner screen with animated scanning line
+   - Step 2 (form): Form with Bin ID, issue description, optional image
+   - QR scan is simulated — auto-fills Bin ID "BIN-8472-A" after 1 sec
+
+
+FRONTEND Q&A
+-------------
+
+Q: Why did you use React with TypeScript instead of plain JavaScript?
+A: TypeScript gives compile-time type checking. We typed auth context as
+   "User | null" and map coordinates as "[number, number]" tuples. This
+   prevents runtime bugs like passing a string where a number is expected.
+
+Q: What is a Single Page Application (SPA)?
+A: In an SPA, only one HTML page (index.html) is loaded. React Router handles
+   navigation by swapping components — the browser never does a full page
+   reload. This makes the app feel fast, like a native mobile app.
+
+Q: What is React Router and why do you use it?
+A: React Router v7 is a client-side routing library. We define routes in
+   App.tsx using <BrowserRouter> and <Routes>. The useNavigate() hook lets
+   any component redirect the user (e.g., after login go to /dashboard).
+
+Q: What is useEffect? Give an example from your code.
+A: useEffect runs side effects after a component renders. In Dashboard.tsx,
+   we use it to fetch the user's dump/report stats from Firestore after the
+   component mounts. The dependency array [user] means it re-runs whenever
+   the logged-in user changes.
+
+Q: What is AnimatePresence in Framer Motion?
+A: It enables animations when components are removed from the DOM — which
+   React doesn't support by default. We use it on the dropdown menu in
+   Dashboard so it smoothly fades out when closed, not just disappears.
+
+Q: What is the difference between useState and useContext?
+A: useState manages local state inside one component. useContext shares state
+   globally across all components without prop drilling. We created an
+   AuthContext using useContext so any page can access the logged-in user
+   with: const { user } = useAuth()
+
+Q: How does image preview work before upload?
+A: Instead of uploading immediately, we use FileReader.readAsDataURL() to
+   convert the selected file to a base64 string and display it in an <img>
+   tag. The actual upload to Firebase Storage only happens on form submit.
+
+Q: What is Vite and why not Create React App?
+A: Vite is a next-generation build tool using native ES Modules in the browser
+   during development, making it extremely fast. Create React App uses Webpack
+   which is slower. Vite's "npm run dev" starts in under a second.
+
+Q: What is useRef and how did you use it?
+A: useRef gives a persistent reference to a DOM element without causing
+   re-renders. In ReportIssue.tsx we attach a ref to a hidden <input type="file">
+   and call fileInputRef.current?.click() when the user taps the styled
+   upload area — triggering the file picker programmatically.
+
+Q: How do you handle errors in the UI?
+A: We use a local error state. If Firebase auth fails, the error message is
+   displayed in a red banner inside the form. We also use try/catch/finally
+   blocks around all async operations to handle failures gracefully.
+
+
+================================================================================
+                        SECTION 2: BACKEND
+                        Member 3 & Member 4
+================================================================================
+
+OPENING STATEMENT
+------------------
+"I handled the Backend integration of BinTin. Our backend is entirely
+serverless, powered by Google Firebase. We used three Firebase services:
+Firebase Authentication for user management, Firebase Firestore for real-time
+data, and Firebase Storage for image uploads. Firebase acts as a
+Backend-as-a-Service (BaaS), so we didn't need to write or host a separate
+Node.js server."
+
+
+FIREBASE SERVICES USED
+-----------------------
+  firebase/auth      -->  User login/signup        (getAuth)
+  firebase/firestore -->  Store reports/dumps/bins  (getFirestore)
+  firebase/storage   -->  Upload issue photos       (getStorage)
+
+
+AUTHENTICATION FLOW
+--------------------
+
+  User enters email + password
+           |
+           v
+  AuthPage.tsx calls Firebase Auth SDK
+           |
+           v
+  Login    --> signInWithEmailAndPassword(auth, email, password)
+  Register --> createUserWithEmailAndPassword(auth, email, password)
+           |
+           v
+  Firebase returns a User object with uid, email, token
+           |
+           v
+  AuthProvider listens via onAuthStateChanged (persists session)
+           |
+           v
+  User navigates to /dashboard
+
+  AUTH STATE PERSISTENCE:
+  In AuthProvider.tsx, onAuthStateChanged fires whenever auth state changes
+  (login, logout, or page refresh). If you refresh the page, you stay logged
+  in automatically because Firebase restores the session from browser storage.
+
+  Code pattern used:
+    const unsubscribe = onAuthStateChanged(auth, (user) => {
+      setUser(user);
+      setLoading(false);
+    });
+    return unsubscribe;  // cleanup listener on component unmount
+
+
+REPORT SUBMISSION FLOW (ReportIssue.tsx)
+-----------------------------------------
+
+  User fills form + attaches image
+           |
+           v
+  1. Upload image --> Firebase Storage
+     Path: reports/{timestamp}_{filename}
+           |
+           v
+  2. Get public download URL from Storage
+           |
+           v
+  3. Write document to Firestore "reports" collection
+     Fields: {dustbinId, description, status, imageUrl, userId, createdAt}
+           |
+           v
+  Navigate to /report-success
+
+  WHY UPLOAD IMAGE FIRST?
+  Because we need the imageUrl (returned after upload) before we can write
+  the Firestore document. We store the URL string in Firestore, not the
+  actual image bytes.
+
+
+DUMP LOGGING FLOW (NavigationMap.tsx)
+---------------------------------------
+  When user clicks "Mark as Completed":
+
+    await addDoc(collection(db, "dumps"), {
+      userId: user.uid,
+      dustbinId: id,
+      createdAt: serverTimestamp()   // server-side timestamp, not client clock
+    })
+
+  serverTimestamp() is important — it uses Firebase's server time, not the
+  user's device clock (which could be wrong or manipulated).
+
+
+BIN DATA FETCH WITH GRACEFUL FALLBACK
+---------------------------------------
+  NearbyDustbins.tsx:
+
+  Try Firestore first --> query "dustbins" collection by type
+         |
+         v
+  If empty --> use MOCK_BINS from mockData.ts
+  If error --> use MOCK_BINS (graceful fallback)
+
+  This means the app works even without real Firestore data — crucial for
+  demos and testing during development.
+
+
+BACKEND Q&A
+------------
+
+Q: What is Firebase and how does it work?
+A: Firebase is Google's Backend-as-a-Service (BaaS) platform. Instead of
+   running our own server, we use Firebase's SDK directly in the browser to
+   talk to Google's cloud infrastructure. Firebase handles hosting,
+   authentication, database, and file storage.
+
+Q: What is JWT and does Firebase use it?
+A: JSON Web Token (JWT) is a compact token used to prove identity. Firebase
+   Authentication internally issues JWTs. When a user logs in, Firebase gives
+   the client a token, which is automatically attached to all Firestore and
+   Storage requests to verify the user's identity.
+
+Q: What is the difference between signInWithEmailAndPassword and
+   createUserWithEmailAndPassword?
+A: signIn... is for existing users — it verifies the email/password against
+   Firebase's user database. createUser... creates a new user record in
+   Firebase Auth and then logs them in automatically.
+
+Q: What is onAuthStateChanged and why is it better than just storing user
+   in useState?
+A: onAuthStateChanged is an observer provided by Firebase that fires whenever
+   the authentication state changes — including on page refresh, where Firebase
+   automatically restores the session from browser cookies/localStorage. A
+   plain useState would reset to null on every page refresh, logging the user out.
+
+Q: What is Firebase Storage and how is it different from Firestore?
+A: Firestore is a NoSQL database for structured data (documents/collections).
+   Firebase Storage is a blob storage service (like Google Drive for files)
+   for binary data like images, videos, PDFs. We store image files in Storage
+   and only the download URL string in Firestore.
+
+Q: What does serverTimestamp() do?
+A: It tells Firestore to use the server's current time when the document is
+   written, not the client's local clock. This is important because client
+   clocks can be wrong or manipulated by the user.
+
+Q: How do you handle API key security in Firebase?
+A: Firebase API keys are meant to be public — they are just identifiers for
+   your Firebase project. Security is enforced through Firebase Security Rules
+   on the server side (e.g., only authenticated users can write to "reports").
+   The key alone is useless without proper permissions.
+
+Q: What is Promise.all() and why did you use it?
+A: Promise.all() runs multiple async operations in parallel and waits for all
+   to finish. In Dashboard.tsx, we fetch "reports" and "dumps" counts
+   simultaneously instead of sequentially — making it roughly 2x faster.
+
+Q: What happens if the internet is down when the user submits a report?
+A: The try/catch block catches the error and displays an error message in the
+   form UI. Firestore also has an offline persistence mode (a future enhancement)
+   that would queue writes and sync when the user reconnects.
+
+Q: What is a REST API vs what Firebase uses?
+A: A REST API uses HTTP endpoints like GET /bins or POST /reports. Firebase
+   Firestore uses an SDK-based approach — you call JavaScript functions
+   directly, which internally communicate with Google's servers over WebSockets
+   and HTTP. You don't write endpoints; Firebase handles all of that.
+
+
+================================================================================
+                        SECTION 3: DATABASE
+                        Member 5 & Member 6
+================================================================================
+
+OPENING STATEMENT
+------------------
+"I was responsible for the Database design of BinTin. We used Google Firebase
+Firestore, which is a NoSQL, document-oriented, cloud-hosted database. Our
+database has 3 main collections: dustbins, reports, and dumps. I designed
+the schema, wrote all the Firestore queries, and implemented the fallback
+strategy using mock data."
+
+
+DATABASE SCHEMA
+----------------
+
+COLLECTION 1: dustbins
+  Stores all registered dustbins on campus.
+
+  Field       | Type    | Example                   | Description
+  ------------|---------|---------------------------|---------------------------
+  id          | String  | "organic-1"               | Document ID (auto-generated)
+  name        | String  | "Organic Bin - Library"   | Human-readable name
+  type        | String  | "organic"                 | organic/recyclable/hazardous
+              |         |                           | /medical/general
+  distance    | Number  | 350                       | Distance in meters
+  fillLevel   | Number  | 72                        | Percentage full (0 to 100)
+  latitude    | Number  | 26.2499                   | GPS latitude coordinate
+  longitude   | Number  | 78.1734                   | GPS longitude coordinate
+
+
+COLLECTION 2: reports
+  Created when a user reports an issue with a dustbin.
+
+  Field       | Type      | Example           | Description
+  ------------|-----------|-------------------|------------------------------
+  dustbinId   | String    | "BIN-8472-A"      | Which bin is being reported
+  description | String    | "Pedal is broken" | User's issue description
+  status      | String    | "pending"         | pending / resolved
+  imageUrl    | String    | "https://..."     | Firebase Storage link to photo
+              | or null   |                   | (null if no photo attached)
+  userId      | String    | "uid_xyz"         | Reporter's Firebase Auth UID
+  createdAt   | Timestamp | Server time       | When the report was submitted
+
+
+COLLECTION 3: dumps
+  Logs each time a user marks a dump as completed.
+
+  Field       | Type      | Example      | Description
+  ------------|-----------|--------------|-----------------------------
+  dustbinId   | String    | "organic-3"  | Which bin was used
+  userId      | String    | "uid_xyz"    | Which user dumped
+  createdAt   | Timestamp | Server time  | When the dump happened
+
+
+QUERIES USED IN THE APP
+------------------------
+
+QUERY 1 — Fetch bins by type (NearbyDustbins.tsx):
+  const q = query(
+    collection(db, "dustbins"),
+    where("type", "==", "organic")   // filter by selected waste category
+  );
+  const querySnapshot = await getDocs(q);
+  const bins = querySnapshot.docs.map(doc => ({ id: doc.id, ...doc.data() }));
+
+QUERY 2 — Fetch user's personal stats (Dashboard.tsx):
+  // Count how many reports THIS user has made
+  const reportsQ = query(
+    collection(db, "reports"),
+    where("userId", "==", user.uid)
+  );
+  // Count how many times THIS user dumped garbage
+  const dumpsQ = query(
+    collection(db, "dumps"),
+    where("userId", "==", user.uid)
+  );
+
+QUERY 3 — Fetch single bin by ID (NavigationMap.tsx):
+  const binRef = doc(db, "dustbins", id);    // reference a specific document
+  const binSnap = await getDoc(binRef);       // fetch it
+  if (binSnap.exists()) {
+    setBinData({ id: binSnap.id, ...binSnap.data() })
+  }
+
+WRITE OPERATIONS:
+  // Create a report (addDoc = auto-generates ID)
+  await addDoc(collection(db, "reports"), {
+    dustbinId: binId,
+    description: issue,
+    status: "pending",
+    imageUrl: imageUrl,
+    userId: user?.uid || "anonymous",
+    createdAt: serverTimestamp()
+  })
+
+  // Log a dump
+  await addDoc(collection(db, "dumps"), {
+    userId: user.uid,
+    dustbinId: id,
+    createdAt: serverTimestamp()
+  })
+
+
+MOCK DATA STRATEGY
+------------------
+  When Firestore is unavailable or returns empty results, we fall back to
+  locally generated mock data in mockData.ts:
+
+  - 5 categories × 10 bins = 50 total mock dustbins
+  - Categories: organic, recyclable, hazardous, medical, general
+  - Locations: randomly scattered around IIITM Gwalior coordinates
+    (ABV_IIITM_COORDS = [26.2499, 78.1734])
+  - Each bin has:
+      distance  : random 50m to 850m
+      fillLevel : random 0% to 100%
+      latitude  : IIITM_lat + small random offset
+      longitude : IIITM_long + small random offset
+
+
+SQL vs NoSQL COMPARISON
+------------------------
+
+  Feature       | SQL (MySQL/PostgreSQL)   | NoSQL (Firestore)
+  --------------|--------------------------|----------------------------
+  Schema        | Fixed, rigid             | Flexible, document-based
+  Scaling       | Vertical                 | Horizontal (auto)
+  Real-time     | Not native               | Native real-time listeners
+  Joins         | Native (JOIN keyword)    | Denormalized (no joins)
+  Hosting       | Need a server            | Fully managed by Google
+  Use case      | Complex relations        | Mobile/web apps, fast reads
+
+  WHY FIRESTORE FOR BINTIN?
+  1. No fixed schema — each report can optionally have an image URL or not
+  2. Scales automatically as more campus users join
+  3. Has real-time capabilities for future features (live fill-level updates)
+  4. No server infrastructure to manage — Google handles everything
+
+
+DATABASE Q&A
+-------------
+
+Q: What is NoSQL? How is it different from SQL?
+A: SQL databases store data in tables with rows and columns, and use JOIN
+   to relate tables. NoSQL (like Firestore) stores data as JSON-like documents
+   inside collections. There are no joins — related data is either embedded
+   in the document or referenced by ID. NoSQL is better for flexible schemas
+   and horizontal scaling.
+
+Q: What is a document in Firestore?
+A: A document is like a JSON object — a set of key-value fields. For example,
+   one document in our reports collection is:
+   {dustbinId:"BIN-001", description:"Overflowing", status:"pending", ...}
+   Each document has a unique ID within its collection.
+
+Q: What is a collection in Firestore?
+A: A collection is a group of documents — similar to a table in SQL. We have
+   3 collections: dustbins, reports, and dumps.
+
+Q: What is the difference between addDoc and setDoc?
+A: addDoc auto-generates a unique document ID (like an auto-increment primary
+   key in SQL). setDoc lets you specify your own document ID. We use addDoc
+   for reports and dumps since we don't need to set a specific ID.
+
+Q: What is serverTimestamp() and why is it important?
+A: serverTimestamp() is a special Firestore value telling the server to fill
+   in the current server time when the document is saved. This is important
+   because if we used new Date(), it would use the user's device clock, which
+   could be wrong or manipulated.
+
+Q: How would you add indexing in Firestore?
+A: Firestore automatically creates single-field indexes. For compound queries
+   (e.g., filter by type AND sort by distance), Firestore requires you to
+   create a composite index in the Firebase Console. For our simple
+   where("type", "==", ...) query, no manual index is needed.
+
+Q: How do you ensure data integrity without a schema?
+A: Firestore doesn't enforce a schema at the DB level, so we enforce it in
+   our TypeScript code. We define the exact expected fields before writing
+   and use TypeScript types to ensure the right data shape is always passed.
+
+Q: What are Firestore Security Rules?
+A: Security Rules are server-side rules controlling who can read/write to which
+   collection. For example, "allow write: if request.auth != null" means only
+   logged-in users can write. This prevents anonymous attackers from spamming
+   the database even if they have the API key.
+
+Q: What is the where clause in Firestore?
+A: It's the Firestore equivalent of SQL's WHERE clause.
+   where("type", "==", "organic") filters documents to only return those where
+   the type field equals "organic". We use this to show only the relevant bin
+   type to the user on the NearbyDustbins screen.
+
+Q: Could you have used localStorage instead of Firestore?
+A: localStorage stores data only on the user's browser — it would be lost if
+   they clear browser data and is not accessible from other devices or users.
+   Firestore stores data on Google's cloud servers, making it persistent,
+   cross-device, and accessible to all users in real time.
+
+Q: What would you improve in the database design for production?
+A: I would:
+   1. Add a locations collection to store campus locations separately
+   2. Add proper Firestore Security Rules (currently open for development)
+   3. Use onSnapshot instead of getDocs for real-time bin fill-level updates
+   4. Add data validation (report description length limit, valid bin types)
+   5. Add pagination using startAfter() for performance on large datasets
+
+
+================================================================================
+              GENERAL PROJECT QUESTIONS (Everyone Should Know)
+================================================================================
+
+Q: What problem does BinTin solve?
+A: Campus students often don't know where the nearest appropriate dustbin is,
+   so they either litter or waste time searching. BinTin lets you select your
+   waste type, see the nearest available bin with fill-level info, navigate to
+   it on a map, and report broken bins — all from your phone browser.
+
+Q: Why is BinTin a web app and not a native mobile app?
+A: A web app is accessible on any device with a browser — no installation
+   required. For a campus setting, students can just visit the URL. A native
+   app would require App Store/Play Store distribution which is more complex
+   and time-consuming to set up.
+
+Q: What is the complete tech stack?
+A: - Frontend  : React 19 + TypeScript
+   - Build Tool: Vite
+   - Backend   : Firebase (Auth + Firestore + Storage) — serverless
+   - Maps      : React-Leaflet (wraps Leaflet.js + OpenStreetMap)
+   - Animations: Framer Motion
+   - Styling   : Tailwind CSS
+   - Hosting   : Firebase Hosting
+
+Q: What is React Leaflet?
+A: React-Leaflet is a React wrapper around the Leaflet.js library which renders
+   interactive OpenStreetMap maps. We use it in NavigationMap.tsx to show the
+   user's position, the target bin, and a dashed blue polyline route between
+   them. It was chosen because it's open-source and free (no API key needed).
+
+Q: What is the complete user flow of BinTin?
+A: Main Flow:
+     Login/Register
+       --> Dashboard (select waste type)
+       --> See Nearby Bins (sorted by distance or fill level)
+       --> View on Map (interactive Leaflet map)
+       --> Navigate to bin
+       --> Mark as Completed (logged to Firestore)
+   
+   Report Flow:
+     Dashboard --> Report Issue
+       --> Scan QR code (simulated) or Enter ID manually
+       --> Describe issue + attach optional photo
+       --> Submit (saves to Firestore, image to Storage)
+       --> Report Success screen
+
+Q: What are future improvements you would make?
+A: 1. Real GPS integration using navigator.geolocation API instead of fixed
+      campus center coordinates
+   2. Real QR code scanning using a camera library (e.g., html5-qrcode)
+   3. Admin panel for facilities staff to manage and resolve reports
+   4. Push notifications when a nearby bin is almost full (>80%)
+   5. Gamification — points and badges for each dump completed
+   6. Firestore Security Rules for proper access control in production
+   7. Real-time updates using onSnapshot listener for live fill-level changes
+
+================================================================================
+                              END OF DOCUMENT
+================================================================================
